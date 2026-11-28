@@ -26,6 +26,7 @@ function SliderRow({ label, hint, value, unit, min, max, step, onChange }) {
 }
 
 export default function ControlsPanel({
+  activePreset,
   simState,
   config,
   onUpdateConfig,
@@ -79,6 +80,16 @@ export default function ControlsPanel({
 
   return (
     <aside className="sidebar">
+      {activePreset && (
+        <section className="panel scenario-brief">
+          <div className="brief-title">
+            <span>{activePreset.name}</span>
+          </div>
+          <p className="brief-summary">{activePreset.summary}</p>
+          {activePreset.goal && <p className="brief-goal">{activePreset.goal}</p>}
+        </section>
+      )}
+
       <section className="panel">
         <div className="panel-title-row">
           <h2>Phone Telemetry</h2>

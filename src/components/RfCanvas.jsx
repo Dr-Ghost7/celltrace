@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import {
   CHANNEL_PALETTE,
   OBSTACLE_MATERIALS,
@@ -24,12 +25,12 @@ function lerpColor(c1, c2, t) {
 }
 
 function rssiToRgb(rssi) {
-  // -105 dBm (dead) -> -85 (weak) -> -68 (fair) -> -50 (strong)
-  if (rssi <= -102) return [12, 17, 26];
-  if (rssi <= -86) return lerpColor([24, 24, 52], [37, 99, 235], (rssi + 102) / 16);
-  if (rssi <= -70) return lerpColor([37, 99, 235], [16, 185, 129], (rssi + 86) / 16);
-  if (rssi <= -52) return lerpColor([16, 185, 129], [234, 179, 8], (rssi + 70) / 18);
-  return lerpColor([234, 179, 8], [249, 115, 22], (rssi + 52) / 18);
+  // -102 dBm (dead) -> -86 (weak) -> -70 (fair) -> -52 (strong) -> amber peak
+  if (rssi <= -102) return [13, 14, 17];
+  if (rssi <= -86) return lerpColor([22, 23, 30], [37, 99, 130], (rssi + 102) / 16);
+  if (rssi <= -70) return lerpColor([37, 99, 130], [20, 160, 128], (rssi + 86) / 16);
+  if (rssi <= -52) return lerpColor([20, 160, 128], [234, 179, 8], (rssi + 70) / 18);
+  return lerpColor([234, 179, 8], [255, 122, 26], (rssi + 52) / 18);
 }
 
 function sinrToRgb(sinr) {
@@ -58,6 +59,8 @@ export default function RfCanvas({
   obstacleMaterial,
   selectedTowerId,
   selectedObstacleId,
+  showIntro,
+  onDismissIntro,
   onSelectTower,
   onSelectObstacle,
   onMoveTower,
@@ -291,7 +294,7 @@ export default function RfCanvas({
     ctx.scale(dpr, dpr);
 
     // Background fill
-    ctx.fillStyle = '#0b1018';
+    ctx.fillStyle = '#0d0e11';
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
     // Heatmap layer
@@ -306,14 +309,14 @@ export default function RfCanvas({
     // Subtle 50m / 100m coordinate grid
     ctx.lineWidth = 1;
     for (let x = 0; x <= WORLD_W; x += 50) {
-      ctx.strokeStyle = x % 100 === 0 ? 'rgba(148, 163, 184, 0.13)' : 'rgba(148, 163, 184, 0.05)';
+      ctx.strokeStyle = x % 100 === 0 ? 'rgba(244, 241, 234, 0.08)' : 'rgba(244, 241, 234, 0.03)';
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, WORLD_H);
       ctx.stroke();
     }
     for (let y = 0; y <= WORLD_H; y += 50) {
-      ctx.strokeStyle = y % 100 === 0 ? 'rgba(148, 163, 184, 0.13)' : 'rgba(148, 163, 184, 0.05)';
+      ctx.strokeStyle = y % 100 === 0 ? 'rgba(244, 241, 234, 0.08)' : 'rgba(244, 241, 234, 0.03)';
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(WORLD_W, y);
@@ -368,11 +371,11 @@ export default function RfCanvas({
 
       for (let i = 0; i < path.length; i++) {
         const wp = path[i];
-        ctx.fillStyle = i === 0 ? '#38bdf8' : '#e2e8f0';
+        ctx.fillStyle = i === 0 ? '#ff7a1a' : '#f4f1ea';
         ctx.beginPath();
         ctx.arc(wp.x, wp.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#0b1018';
+        ctx.strokeStyle = '#0d0e11';
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
@@ -473,7 +476,7 @@ export default function RfCanvas({
 
       // Selection ring
       if (isSelected) {
-        ctx.strokeStyle = '#f8fafc';
+        ctx.strokeStyle = '#f4f1ea';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(t.x, t.y, 17, 0, Math.PI * 2);
@@ -481,7 +484,7 @@ export default function RfCanvas({
       }
 
       // Tower core marker
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#121316';
       ctx.beginPath();
       ctx.arc(t.x, t.y, 12, 0, Math.PI * 2);
       ctx.fill();
@@ -499,10 +502,10 @@ export default function RfCanvas({
       ctx.fill();
 
       // Label pill
-      ctx.fillStyle = 'rgba(11, 16, 24, 0.85)';
+      ctx.fillStyle = 'rgba(13, 14, 17, 0.88)';
       ctx.fillRect(t.x - 26, t.y + 15, 52, 16);
-      ctx.fillStyle = '#f1f5f9';
-      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#f4f1ea';
+      ctx.font = '600 10px "IBM Plex Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`${t.label} · C${t.channel}`, t.x, t.y + 26);
       ctx.textAlign = 'left';
@@ -539,10 +542,10 @@ export default function RfCanvas({
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(11, 16, 24, 0.88)';
+    ctx.fillStyle = 'rgba(13, 14, 17, 0.9)';
     ctx.fillRect(ue.x - 24, ue.y - 29, 48, 15);
     ctx.fillStyle = ueRingColor;
-    ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '700 10px "IBM Plex Mono", ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.fillText(isDropped ? 'NO SVC' : servingCell?.label || 'UE', ue.x, ue.y - 18);
     ctx.textAlign = 'left';
@@ -550,9 +553,9 @@ export default function RfCanvas({
 
     // Scale bar (100m)
     ctx.save();
-    ctx.fillStyle = 'rgba(11, 16, 24, 0.78)';
+    ctx.fillStyle = 'rgba(13, 14, 17, 0.84)';
     ctx.fillRect(14, WORLD_H - 32, 118, 20);
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeStyle = '#d4d4d8';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(22, WORLD_H - 19);
@@ -562,8 +565,8 @@ export default function RfCanvas({
     ctx.moveTo(122, WORLD_H - 23);
     ctx.lineTo(122, WORLD_H - 19);
     ctx.stroke();
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#d4d4d8';
+    ctx.font = '600 10px "IBM Plex Mono", ui-monospace, monospace';
     ctx.fillText('100 m', 56, WORLD_H - 22);
     ctx.restore();
 
@@ -588,6 +591,19 @@ export default function RfCanvas({
 
   return (
     <div className="canvas-shell">
+      {showIntro && (
+        <div className="canvas-tip">
+          <span>Drag the phone or towers · Click a tower to change channel</span>
+          <button
+            type="button"
+            className="tip-close"
+            onClick={onDismissIntro}
+            aria-label="Dismiss tip"
+          >
+            <X size={12} />
+          </button>
+        </div>
+      )}
       <canvas
         ref={canvasRef}
         className={`rf-canvas ${cursorClass}`}

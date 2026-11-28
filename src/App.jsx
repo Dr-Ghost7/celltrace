@@ -12,7 +12,6 @@ import {
   Share2,
   Square,
   Trash2,
-  X,
 } from 'lucide-react';
 import ControlsPanel from './components/ControlsPanel';
 import QuickGuideModal from './components/QuickGuideModal';
@@ -305,12 +304,14 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <Radio size={18} className="brand-icon" />
+          <span className="brand-mark">
+            <Radio size={15} />
+          </span>
           <span className="brand-name">CellTrace</span>
-          <span className="brand-sub">RF &amp; Handoff Simulator</span>
+          <span className="brand-tag">RF LAB</span>
         </div>
 
-        <div className="preset-strip">
+        <nav className="preset-strip" aria-label="Scenarios">
           {PRESETS.map((p) => (
             <button
               key={p.id}
@@ -322,60 +323,34 @@ export default function App() {
               {p.name}
             </button>
           ))}
-        </div>
+        </nav>
 
         <div className="top-actions">
           <button
             type="button"
-            className={`action-btn ${isPlaying ? 'playing' : ''}`}
+            className={`action-btn primary-toggle ${isPlaying ? 'playing' : ''}`}
             onClick={() => setIsPlaying((v) => !v)}
           >
-            {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+            {isPlaying ? <Pause size={13} /> : <Play size={13} />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
 
-          <button type="button" className="action-btn" onClick={handleResetSim}>
-            <RotateCcw size={14} />
+          <button type="button" className="action-btn" onClick={handleResetSim} title="Reset (R)">
+            <RotateCcw size={13} />
             <span>Reset</span>
           </button>
 
           <button type="button" className="action-btn" onClick={handleShareLink}>
-            {copied ? <Check size={14} /> : <Share2 size={14} />}
-            <span>{copied ? 'Link Copied' : 'Share'}</span>
+            {copied ? <Check size={13} /> : <Share2 size={13} />}
+            <span>{copied ? 'Copied' : 'Share'}</span>
           </button>
 
           <button type="button" className="action-btn" onClick={() => setShowGuide(true)}>
-            <HelpCircle size={14} />
+            <HelpCircle size={13} />
             <span>Guide</span>
           </button>
         </div>
       </header>
-
-      {showIntro && (
-        <div className="intro-strip">
-          <div className="intro-steps">
-            <span className="intro-badge">Quick Start</span>
-            <span>1. Drag the white phone dot or any tower on the map.</span>
-            <span>2. Pick a preset above and watch the Handoff &amp; Ping-Pong counters.</span>
-            <span>3. Switch Layer to <strong>Quality (SINR)</strong> to spot same-channel interference.</span>
-          </div>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Dismiss quick start"
-            onClick={() => {
-              setShowIntro(false);
-              try {
-                window.localStorage.setItem('celltrace_hide_intro', '1');
-              } catch {
-                // ignore storage errors
-              }
-            }}
-          >
-            <X size={13} />
-          </button>
-        </div>
-      )}
 
       <main className="workspace">
         <div className="stage-col">
@@ -386,7 +361,7 @@ export default function App() {
                 className={`tool-btn ${tool === 'select' ? 'active' : ''}`}
                 onClick={() => setTool('select')}
               >
-                <MousePointer2 size={14} />
+                <MousePointer2 size={13} />
                 <span>Select</span>
               </button>
               <button
@@ -394,16 +369,16 @@ export default function App() {
                 className={`tool-btn ${tool === 'add-tower' ? 'active' : ''}`}
                 onClick={() => setTool('add-tower')}
               >
-                <Plus size={14} />
-                <span>Add Tower</span>
+                <Plus size={13} />
+                <span>Tower</span>
               </button>
               <button
                 type="button"
                 className={`tool-btn ${tool === 'add-obstacle' ? 'active' : ''}`}
                 onClick={() => setTool('add-obstacle')}
               >
-                <Square size={14} />
-                <span>Draw Wall</span>
+                <Square size={13} />
+                <span>Wall</span>
               </button>
 
               {tool === 'add-obstacle' && (
@@ -425,8 +400,8 @@ export default function App() {
                 className={`tool-btn ${tool === 'draw-path' ? 'active' : ''}`}
                 onClick={() => setTool('draw-path')}
               >
-                <Route size={14} />
-                <span>{tool === 'draw-path' ? 'Drawing Path...' : 'Draw Path'}</span>
+                <Route size={13} />
+                <span>{tool === 'draw-path' ? 'Drawing...' : 'Route'}</span>
               </button>
 
               {path.length > 0 && (
@@ -437,18 +412,18 @@ export default function App() {
                   title="Clear drive-test path"
                 >
                   <Trash2 size={13} />
-                  <span>Clear Path</span>
+                  <span>Clear</span>
                 </button>
               )}
             </div>
 
-            <div className="tool-group">
-              <span className="group-lbl">Layer:</span>
+            <div className="tool-group layer-group">
+              <span className="group-lbl">Map</span>
               {[
-                { id: 'rssi', label: 'Signal (RSSI)', tip: 'Raw signal strength from nearest tower' },
-                { id: 'sinr', label: 'Quality (SINR)', tip: 'Signal clarity after co-channel interference' },
-                { id: 'best', label: 'Best Cell', tip: 'Coverage area colored by channel' },
-                { id: 'none', label: 'Grid', tip: 'Clean vector view' },
+                { id: 'rssi', label: 'RSSI', tip: 'Signal strength from nearest tower (1)' },
+                { id: 'sinr', label: 'SINR', tip: 'Signal quality vs interference (2)' },
+                { id: 'best', label: 'Cells', tip: 'Best-server footprint by channel (3)' },
+                { id: 'none', label: 'Grid', tip: 'Clean vector grid (4)' },
               ].map((m) => (
                 <button
                   key={m.id}
@@ -463,15 +438,6 @@ export default function App() {
             </div>
           </div>
 
-          {activePreset && (
-            <div className="scenario-note">
-              <span>{activePreset.summary}</span>
-              {activePreset.goal && (
-                <span className="scenario-goal">Goal: {activePreset.goal}</span>
-              )}
-            </div>
-          )}
-
           <RfCanvas
             towers={towers}
             obstacles={obstacles}
@@ -483,6 +449,15 @@ export default function App() {
             obstacleMaterial={obstacleMaterial}
             selectedTowerId={selectedTowerId}
             selectedObstacleId={selectedObstacleId}
+            showIntro={showIntro}
+            onDismissIntro={() => {
+              setShowIntro(false);
+              try {
+                window.localStorage.setItem('celltrace_hide_intro', '1');
+              } catch {
+                // ignore storage errors
+              }
+            }}
             onSelectTower={setSelectedTowerId}
             onSelectObstacle={setSelectedObstacleId}
             onMoveTower={handleMoveTower}
@@ -545,6 +520,7 @@ export default function App() {
         </div>
 
         <ControlsPanel
+          activePreset={activePreset}
           simState={simState}
           config={config}
           onUpdateConfig={handleUpdateConfig}
