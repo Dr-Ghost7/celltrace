@@ -621,6 +621,170 @@ body,
   border-color: rgba(239, 68, 68, 0.45);
 }
 
+.intro-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 16px;
+  background: rgba(56, 189, 248, 0.08);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.intro-steps {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.intro-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.map-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-sep {
+  width: 1px;
+  height: 11px;
+  background: var(--border-hi);
+}
+
+.grad-bar {
+  width: 58px;
+  height: 7px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+}
+
+.grad-rssi {
+  background: linear-gradient(90deg, #181834, #2563eb, #10b981, #eab308, #f97316);
+}
+
+.grad-sinr {
+  background: linear-gradient(90deg, #7f1d1d, #ea580c, #eab308, #10b981);
+}
+
+.ch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.sym-line {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed #ef4444;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 14, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 40;
+}
+
+.guide-modal {
+  width: 100%;
+  max-width: 500px;
+  background: var(--panel);
+  border: 1px solid var(--border-hi);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.guide-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide-section h4 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.guide-section ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.guide-section strong {
+  color: var(--text);
+}
+
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--text);
+  margin-right: 4px;
+}
+
 @media (max-width: 1060px) {
   .workspace {
     grid-template-columns: 1fr;

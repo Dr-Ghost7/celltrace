@@ -601,16 +601,51 @@ export default function RfCanvas({
         }}
       />
       <div className="canvas-probe">
-        {hoverInfo ? (
-          <span>
-            ({hoverInfo.x}m, {hoverInfo.y}m)
-            {hoverInfo.best
-              ? ` | Best ${hoverInfo.best.label} · RSSI ${hoverInfo.best.rssi.toFixed(1)} dBm · SINR ${hoverInfo.best.sinr.toFixed(1)} dB`
-              : ' | No active tower'}
+        <span>
+          {hoverInfo ? (
+            <>
+              ({hoverInfo.x}m, {hoverInfo.y}m)
+              {hoverInfo.best
+                ? ` | Best ${hoverInfo.best.label} · Signal ${hoverInfo.best.rssi.toFixed(1)} dBm · Quality ${hoverInfo.best.sinr.toFixed(1)} dB`
+                : ' | No active tower'}
+            </>
+          ) : (
+            'Drag the phone or towers directly · Right-click or double-click finishes path drawing'
+          )}
+        </span>
+
+        <div className="map-legend">
+          {heatmapMode === 'rssi' && (
+            <span className="legend-item">
+              <span className="grad-bar grad-rssi" />
+              <span>Weak -100 to Strong -45 dBm</span>
+            </span>
+          )}
+          {heatmapMode === 'sinr' && (
+            <span className="legend-item">
+              <span className="grad-bar grad-sinr" />
+              <span>Clash &lt;0 to Clean 20+ dB</span>
+            </span>
+          )}
+          {heatmapMode === 'best' && (
+            <span className="legend-item">
+              {[1, 2, 3, 4].map((ch) => (
+                <span key={ch} className="ch-chip">
+                  <span
+                    className="ch-dot"
+                    style={{ backgroundColor: CHANNEL_PALETTE[ch].hex }}
+                  />
+                  C{ch}
+                </span>
+              ))}
+            </span>
+          )}
+          <span className="legend-sep" />
+          <span className="legend-item">
+            <span className="sym-line sym-interf" />
+            <span>Interference</span>
           </span>
-        ) : (
-          <span>Drag UE or towers directly · Right-click or double-click ends path drawing</span>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  HelpCircle,
   MousePointer2,
   Pause,
   Play,
@@ -11,8 +12,10 @@ import {
   Share2,
   Square,
   Trash2,
+  X,
 } from 'lucide-react';
 import ControlsPanel from './components/ControlsPanel';
+import QuickGuideModal from './components/QuickGuideModal';
 import RfCanvas from './components/RfCanvas';
 import TelemetryChart from './components/TelemetryChart';
 import {
@@ -66,6 +69,14 @@ export default function App() {
   const [selectedObstacleId, setSelectedObstacleId] = useState(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      return window.localStorage.getItem('celltrace_hide_intro') !== '1';
+    } catch {
+      return true;
+    }
+  });
 
   const [simState, setSimState] = useState(() =>
     stepSimulation(
@@ -305,8 +316,39 @@ export default function App() {
             {copied ? <Check size={14} /> : <Share2 size={14} />}
             <span>{copied ? 'Link Copied' : 'Share'}</span>
           </button>
+
+          <button type="button" className="action-btn" onClick={() => setShowGuide(true)}>
+            <HelpCircle size={14} />
+            <span>Guide</span>
+          </button>
         </div>
       </header>
+
+      {showIntro && (
+        <div className="intro-strip">
+          <div className="intro-steps">
+            <span className="intro-badge">Quick Start</span>
+            <span>1. Drag the white phone dot or any tower on the map.</span>
+            <span>2. Pick a preset above and watch the Handoff &amp; Ping-Pong counters.</span>
+            <span>3. Switch Layer to <strong>Quality (SINR)</strong> to spot same-channel interference.</span>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Dismiss quick start"
+            onClick={() => {
+              setShowIntro(false);
+              try {
+                window.localStorage.setItem('celltrace_hide_intro', '1');
+              } catch {
+                // ignore storage errors
+              }
+            }}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
 
       <main className="workspace">
         <div className="stage-col">
@@ -376,14 +418,15 @@ export default function App() {
             <div className="tool-group">
               <span className="group-lbl">Layer:</span>
               {[
-                { id: 'rssi', label: 'RSSI' },
-                { id: 'sinr', label: 'SINR' },
-                { id: 'best', label: 'Best Cell' },
-                { id: 'none', label: 'Grid' },
+                { id: 'rssi', label: 'Signal (RSSI)', tip: 'Raw signal strength from nearest tower' },
+                { id: 'sinr', label: 'Quality (SINR)', tip: 'Signal clarity after co-channel interference' },
+                { id: 'best', label: 'Best Cell', tip: 'Coverage area colored by channel' },
+                { id: 'none', label: 'Grid', tip: 'Clean vector view' },
               ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
+                  title={m.tip}
                   className={`tool-btn ${heatmapMode === m.id ? 'active' : ''}`}
                   onClick={() => setHeatmapMode(m.id)}
                 >
@@ -463,6 +506,8 @@ export default function App() {
           onDeleteObstacle={handleDeleteObstacle}
         />
       </main>
+
+      {showGuide && <QuickGuideModal onClose={() => setShowGuide(false)} />}
     </div>
   );
 }
