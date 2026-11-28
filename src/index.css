@@ -273,7 +273,9 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 10px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 6px 10px;
   background: var(--panel);
   border-top: 1px solid var(--border);
   font-family: var(--mono);
@@ -319,6 +321,27 @@ body,
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+.events-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-btn {
+  background: transparent;
+  border: none;
+  color: var(--dim);
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.text-btn:hover {
+  color: var(--text);
 }
 
 .events-list {

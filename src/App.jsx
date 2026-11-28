@@ -502,7 +502,18 @@ export default function App() {
             <div className="events-card">
               <div className="events-header">
                 <span>Event Log</span>
-                <span className="mono-muted">{simState.simTime.toFixed(1)}s</span>
+                <div className="events-header-right">
+                  <span className="mono-muted">{simState.simTime.toFixed(1)}s</span>
+                  {simState.events.length > 0 && (
+                    <button
+                      type="button"
+                      className="text-btn"
+                      onClick={() => setSimState((s) => ({ ...s, events: [] }))}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="events-list">
                 {simState.events.length === 0 ? (
