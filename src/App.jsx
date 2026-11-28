@@ -141,7 +141,7 @@ export default function App() {
     );
   }, []);
 
-  function handleResetSim() {
+  const handleResetSim = useCallback(() => {
     const startPt = path[0] || simState.ue;
     setSimState(
       stepSimulation(
@@ -154,7 +154,34 @@ export default function App() {
         false
       )
     );
-  }
+  }, [path, simState.ue, towers, obstacles, config]);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setIsPlaying((v) => !v);
+      } else if (e.key === 'r' || e.key === 'R') {
+        handleResetSim();
+      } else if (e.key === '1') {
+        setHeatmapMode('rssi');
+      } else if (e.key === '2') {
+        setHeatmapMode('sinr');
+      } else if (e.key === '3') {
+        setHeatmapMode('best');
+      } else if (e.key === '4') {
+        setHeatmapMode('none');
+      } else if (e.key === 'Escape') {
+        setShowGuide(false);
+        setTool('select');
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleResetSim]);
 
   function handleUpdateConfig(patch) {
     setConfig((prev) => ({ ...prev, ...patch }));
@@ -481,13 +508,25 @@ export default function App() {
                 {simState.events.length === 0 ? (
                   <div className="event-empty">Move the UE or press Play to record handoffs.</div>
                 ) : (
-                  simState.events.map((ev) => (
-                    <div key={ev.id} className="event-row">
-                      <span className="event-time mono">{ev.time.toFixed(1)}s</span>
-                      <span className={`event-tag tag-${ev.type.toLowerCase()}`}>{ev.type}</span>
-                      <span className="event-detail">{ev.detail}</span>
-                    </div>
-                  ))
+                  simState.events.map((ev) => {
+                    const tagLabel =
+                      ev.type === 'ATTACH'
+                        ? 'JOIN'
+                        : ev.type === 'RECONNECT'
+                          ? 'REJOIN'
+                          : ev.type === 'HANDOFF'
+                            ? 'SWITCH'
+                            : ev.type === 'PING_PONG'
+                              ? 'PING-PONG'
+                              : 'DROP';
+                    return (
+                      <div key={ev.id} className="event-row">
+                        <span className="event-time mono">{ev.time.toFixed(1)}s</span>
+                        <span className={`event-tag tag-${ev.type.toLowerCase()}`}>{tagLabel}</span>
+                        <span className="event-detail">{ev.detail}</span>
+                      </div>
+                    );
+                  })
                 )}
               </div>
             </div>

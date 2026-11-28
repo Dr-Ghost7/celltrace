@@ -70,12 +70,30 @@ export default function ControlsPanel({
     statusHint = 'Call dropped — move closer or fix interference.';
   }
 
+  let signalBars = 0;
+  if (serving && simState.status !== 'DROPPED') {
+    const rssiScore = serving.rssi >= -62 ? 5 : serving.rssi >= -72 ? 4 : serving.rssi >= -82 ? 3 : serving.rssi >= -90 ? 2 : 1;
+    const sinrCap = serving.sinr >= 12 ? 5 : serving.sinr >= 6 ? 4 : serving.sinr >= 2 ? 3 : serving.sinr >= 0 ? 2 : 1;
+    signalBars = Math.min(rssiScore, sinrCap);
+  }
+
   return (
     <aside className="sidebar">
       <section className="panel">
         <div className="panel-title-row">
           <h2>Phone Telemetry</h2>
-          <span className={`status-badge ${statusClass}`}>{statusLabel}</span>
+          <div className="telemetry-badges">
+            <div className="signal-bars" title={`Signal quality: ${signalBars}/5 bars`}>
+              {[1, 2, 3, 4, 5].map((bar) => (
+                <span
+                  key={bar}
+                  className={`sig-bar ${bar <= signalBars ? (signalBars <= 1 ? 'low' : signalBars <= 2 ? 'mid' : 'on') : ''}`}
+                  style={{ height: `${4 + bar * 2.5}px` }}
+                />
+              ))}
+            </div>
+            <span className={`status-badge ${statusClass}`}>{statusLabel}</span>
+          </div>
         </div>
 
         <div className="status-subline">{statusHint}</div>

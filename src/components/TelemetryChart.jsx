@@ -109,6 +109,17 @@ export default function TelemetryChart({ history, config }) {
         ctx.stroke();
       }
 
+      const last = history[history.length - 1];
+      if (last.servingRssi != null) {
+        const lx = padL + (history.length - 1) * stepX;
+        const ly = yForDbm(last.servingRssi);
+        const dotColor = CHANNEL_PALETTE[last.servingChannel]?.hex || '#22c55e';
+        ctx.fillStyle = dotColor;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Drop markers
       for (let i = 0; i < history.length; i++) {
         if (history[i].status === 'DROPPED' && (i === 0 || history[i - 1].status !== 'DROPPED')) {
