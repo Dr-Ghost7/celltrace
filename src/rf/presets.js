@@ -4,7 +4,8 @@ export const PRESETS = [
   {
     id: 'ping-pong',
     name: 'Ping-Pong Alley',
-    summary: 'Two towers across an open corridor. Lower hysteresis to 0 dB to trigger oscillation.',
+    summary: 'Two towers across an open corridor.',
+    goal: 'Try raising Handoff Margin to 5 dB and Switch Delay to 0.7 s, then hit Reset to stop the ping-ponging.',
     heatmapMode: 'rssi',
     config: {
       ...DEFAULT_CONFIG,
@@ -29,7 +30,8 @@ export const PRESETS = [
   {
     id: 'co-channel',
     name: 'Co-Channel Clash',
-    summary: 'T1 and T3 both transmit on CH 1. Switch heatmap to SINR to expose the interference zone.',
+    summary: 'T1 and T3 share Channel 1, creating an interference zone in the middle.',
+    goal: 'Click T3 on the map and switch it from C1 to C3 or C4 to clear the red interference band.',
     heatmapMode: 'sinr',
     config: {
       ...DEFAULT_CONFIG,
@@ -57,7 +59,8 @@ export const PRESETS = [
   {
     id: 'urban-canyon',
     name: 'Urban Canyon',
-    summary: 'Concrete blocks cause sudden shadowing drops along the street until a small cell fills the gap.',
+    summary: 'Concrete blocks attenuate the signal and create shadow dead zones along the street.',
+    goal: 'Drag the UE behind a concrete block, or use Add Tower to fill the shadowed corner.',
     heatmapMode: 'rssi',
     config: {
       ...DEFAULT_CONFIG,
@@ -89,7 +92,8 @@ export const PRESETS = [
   {
     id: 'sectored-corridor',
     name: '3-Sector Highway',
-    summary: 'Directional 120-deg sectors cut co-channel spillover across cells along a fast route.',
+    summary: 'Directional 120-deg sectors focus energy along roads and cut spillover.',
+    goal: 'Click a tower and rotate its Sector Azimuth slider to see how beam aiming shifts coverage.',
     heatmapMode: 'best',
     config: {
       ...DEFAULT_CONFIG,

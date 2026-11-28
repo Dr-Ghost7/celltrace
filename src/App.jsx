@@ -393,7 +393,14 @@ export default function App() {
             </div>
           </div>
 
-          {activePreset && <div className="scenario-note">{activePreset.summary}</div>}
+          {activePreset && (
+            <div className="scenario-note">
+              <span>{activePreset.summary}</span>
+              {activePreset.goal && (
+                <span className="scenario-goal">Goal: {activePreset.goal}</span>
+              )}
+            </div>
+          )}
 
           <RfCanvas
             towers={towers}

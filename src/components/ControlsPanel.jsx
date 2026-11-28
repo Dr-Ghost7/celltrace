@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { CHANNEL_PALETTE, OBSTACLE_MATERIALS } from '../rf/engine';
 
-function SliderRow({ label, value, unit, min, max, step, onChange }) {
+function SliderRow({ label, hint, value, unit, min, max, step, onChange }) {
   return (
-    <label className="param-row">
+    <label className="param-row" title={hint}>
       <div className="param-head">
         <span>{label}</span>
         <span className="mono-val">
@@ -19,6 +20,7 @@ function SliderRow({ label, value, unit, min, max, step, onChange }) {
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
       />
+      {hint && <span className="param-hint">{hint}</span>}
     </label>
   );
 }
@@ -34,14 +36,19 @@ export default function ControlsPanel({
   onUpdateObstacle,
   onDeleteObstacle,
 }) {
+  const [panelMode, setPanelMode] = useState('simple');
+
   const serving = simState.lastEval?.serving;
   const neighbor = simState.lastEval?.neighbor;
+  const candidate = simState.candidateCellId
+    ? simState.lastEval?.cells?.find((c) => c.cellId === simState.candidateCellId)
+    : null;
 
   const statusLabel =
     simState.status === 'DROPPED'
       ? 'DROPPED'
       : simState.status === 'HANDOFF_PENDING'
-        ? 'HO PENDING'
+        ? 'SWITCHING'
         : simState.status === 'CONNECTED'
           ? 'CONNECTED'
           : 'IDLE';
@@ -53,65 +60,81 @@ export default function ControlsPanel({
         ? 'badge-amber'
         : 'badge-green';
 
+  let statusHint = 'Waiting to attach to a tower.';
+  if (simState.status === 'CONNECTED' && serving) {
+    statusHint = `Locked onto ${serving.label} (${Math.round(serving.dist)} m away).`;
+  } else if (simState.status === 'HANDOFF_PENDING' && candidate) {
+    const rem = Math.max(0, config.tttSec - simState.tttTimer);
+    statusHint = `Switching ${serving?.label || ''} -> ${candidate.label} in ${rem.toFixed(1)} s.`;
+  } else if (simState.status === 'DROPPED') {
+    statusHint = 'Call dropped — move closer or fix interference.';
+  }
+
   return (
     <aside className="sidebar">
       <section className="panel">
         <div className="panel-title-row">
-          <h2>UE Telemetry</h2>
+          <h2>Phone Telemetry</h2>
           <span className={`status-badge ${statusClass}`}>{statusLabel}</span>
         </div>
 
+        <div className="status-subline">{statusHint}</div>
+
         <div className="metrics-grid">
-          <div className="metric-box">
-            <span className="metric-k">Serving Cell</span>
+          <div className="metric-box" title="Active tower or sector carrying the call">
+            <span className="metric-k">Connected To</span>
             <span className="metric-v mono">
               {serving ? `${serving.label} (C${serving.channel})` : 'None'}
             </span>
           </div>
-          <div className="metric-box">
-            <span className="metric-k">Distance</span>
-            <span className="metric-v mono">
-              {serving ? `${Math.round(serving.dist)} m` : '—'}
-            </span>
-          </div>
-          <div className="metric-box">
-            <span className="metric-k">RSSI</span>
-            <span className="metric-v mono">
-              {serving ? `${serving.rssi.toFixed(1)} dBm` : '—'}
-            </span>
-          </div>
-          <div className="metric-box">
-            <span className="metric-k">SINR</span>
-            <span className="metric-v mono">
-              {serving ? `${serving.sinr.toFixed(1)} dB` : '—'}
-            </span>
-          </div>
-          <div className="metric-box">
-            <span className="metric-k">Interference</span>
-            <span className="metric-v mono">
-              {serving && serving.interferenceDbm > -135
-                ? `${serving.interferenceDbm.toFixed(1)} dBm`
-                : 'Floor'}
-            </span>
-          </div>
-          <div className="metric-box">
-            <span className="metric-k">Best Neighbor</span>
+          <div className="metric-box" title="Strongest alternative cell detected">
+            <span className="metric-k">Next Best</span>
             <span className="metric-v mono">
               {neighbor ? `${neighbor.label} (${neighbor.rssi.toFixed(0)})` : '—'}
             </span>
           </div>
+          <div className="metric-box" title="Received signal strength (closer to 0 is stronger)">
+            <span className="metric-k">Signal (RSSI)</span>
+            <span className="metric-v mono">
+              {serving ? `${serving.rssi.toFixed(1)} dBm` : '—'}
+            </span>
+          </div>
+          <div className="metric-box" title="Signal vs interference + noise (higher is cleaner)">
+            <span className="metric-k">Quality (SINR)</span>
+            <span className="metric-v mono">
+              {serving ? `${serving.sinr.toFixed(1)} dB` : '—'}
+            </span>
+          </div>
+          {panelMode === 'advanced' && (
+            <>
+              <div className="metric-box">
+                <span className="metric-k">Distance</span>
+                <span className="metric-v mono">
+                  {serving ? `${Math.round(serving.dist)} m` : '—'}
+                </span>
+              </div>
+              <div className="metric-box">
+                <span className="metric-k">Co-Channel Clash</span>
+                <span className="metric-v mono">
+                  {serving && serving.interferenceDbm > -135
+                    ? `${serving.interferenceDbm.toFixed(1)} dBm`
+                    : 'None'}
+                </span>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="counters-row">
-          <div>
+          <div title="Completed switches from one tower/sector to another">
             <span className="counter-num mono">{simState.handoffCount}</span>
             <span className="counter-lbl">Handoffs</span>
           </div>
-          <div>
+          <div title="Unwanted rapid bounce-backs between two towers">
             <span className="counter-num mono warn">{simState.pingPongCount}</span>
             <span className="counter-lbl">Ping-Pong</span>
           </div>
-          <div>
+          <div title="Times signal or quality stayed below floor too long">
             <span className="counter-num mono danger">{simState.dropCount}</span>
             <span className="counter-lbl">Drops</span>
           </div>
@@ -121,7 +144,7 @@ export default function ControlsPanel({
       {selectedTower && (
         <section className="panel inspector-panel">
           <div className="panel-title-row">
-            <h2>Tower {selectedTower.label}</h2>
+            <h2>Selected Tower · {selectedTower.label}</h2>
             <button
               type="button"
               className="icon-btn danger"
@@ -133,7 +156,7 @@ export default function ControlsPanel({
           </div>
 
           <div className="field-block">
-            <span className="field-lbl">Channel (Frequency Reuse)</span>
+            <span className="field-lbl">Channel (same channel = interferes)</span>
             <div className="seg-row">
               {[1, 2, 3, 4].map((ch) => (
                 <button
@@ -154,7 +177,7 @@ export default function ControlsPanel({
           </div>
 
           <div className="field-block">
-            <span className="field-lbl">Antenna Pattern</span>
+            <span className="field-lbl">Antenna Coverage</span>
             <div className="seg-row">
               <button
                 type="button"
@@ -174,7 +197,8 @@ export default function ControlsPanel({
           </div>
 
           <SliderRow
-            label="Tx Power"
+            label="Transmit Power"
+            hint="Higher power reaches farther but can interfere with neighbors."
             value={selectedTower.txPowerDbm}
             unit="dBm"
             min={24}
@@ -186,6 +210,7 @@ export default function ControlsPanel({
           {selectedTower.mode === '3-sector' && (
             <SliderRow
               label="Sector Azimuth"
+              hint="Rotates the three 120-deg directional beams."
               value={selectedTower.rotationDeg || 0}
               unit="°"
               min={0}
@@ -201,7 +226,7 @@ export default function ControlsPanel({
               checked={selectedTower.active}
               onChange={(e) => onUpdateTower(selectedTower.id, { active: e.target.checked })}
             />
-            <span>Transmitter Active</span>
+            <span>Tower Online</span>
           </label>
         </section>
       )}
@@ -209,11 +234,11 @@ export default function ControlsPanel({
       {selectedObstacle && (
         <section className="panel inspector-panel">
           <div className="panel-title-row">
-            <h2>Obstacle</h2>
+            <h2>Selected Wall</h2>
             <button
               type="button"
               className="icon-btn danger"
-              title="Delete obstacle"
+              title="Delete wall"
               onClick={() => onDeleteObstacle(selectedObstacle.id)}
             >
               <Trash2 size={14} />
@@ -242,7 +267,8 @@ export default function ControlsPanel({
           </div>
 
           <SliderRow
-            label="Penetration Loss"
+            label="Signal Loss"
+            hint="How many dB are blocked when a ray crosses this wall."
             value={selectedObstacle.lossDb}
             unit="dB"
             min={2}
@@ -255,11 +281,27 @@ export default function ControlsPanel({
 
       <section className="panel">
         <div className="panel-title-row">
-          <h2>RF &amp; Handoff Model</h2>
+          <h2>Controls</h2>
+          <div className="mode-toggle" role="group" aria-label="Control complexity">
+            <button
+              type="button"
+              className={`mode-btn ${panelMode === 'simple' ? 'active' : ''}`}
+              onClick={() => setPanelMode('simple')}
+            >
+              Simple
+            </button>
+            <button
+              type="button"
+              className={`mode-btn ${panelMode === 'advanced' ? 'active' : ''}`}
+              onClick={() => setPanelMode('advanced')}
+            >
+              Advanced
+            </button>
+          </div>
         </div>
 
         <div className="field-block">
-          <span className="field-lbl">Carrier Band</span>
+          <span className="field-lbl">Frequency Band</span>
           <div className="seg-row">
             {[900, 1800, 2600].map((f) => (
               <button
@@ -275,26 +317,8 @@ export default function ControlsPanel({
         </div>
 
         <SliderRow
-          label="Path Loss Exp (n)"
-          value={config.pathLossExp.toFixed(1)}
-          min={2.0}
-          max={4.5}
-          step={0.1}
-          onChange={(v) => onUpdateConfig({ pathLossExp: v })}
-        />
-
-        <SliderRow
-          label="Shadow Fading (σ)"
-          value={config.shadowSigmaDb.toFixed(1)}
-          unit="dB"
-          min={0}
-          max={5}
-          step={0.2}
-          onChange={(v) => onUpdateConfig({ shadowSigmaDb: v })}
-        />
-
-        <SliderRow
-          label="Hysteresis (A3)"
+          label="Handoff Margin (H)"
+          hint="How much stronger a new tower must be before switching. Too low = ping-pong."
           value={config.hysteresisDb.toFixed(1)}
           unit="dB"
           min={0}
@@ -304,7 +328,8 @@ export default function ControlsPanel({
         />
 
         <SliderRow
-          label="Time-to-Trigger"
+          label="Switch Delay (TTT)"
+          hint="How long the new tower must stay stronger before switching."
           value={config.tttSec.toFixed(1)}
           unit="s"
           min={0}
@@ -314,27 +339,8 @@ export default function ControlsPanel({
         />
 
         <SliderRow
-          label="Drop Min RSSI"
-          value={config.minRssiDbm}
-          unit="dBm"
-          min={-102}
-          max={-75}
-          step={1}
-          onChange={(v) => onUpdateConfig({ minRssiDbm: v })}
-        />
-
-        <SliderRow
-          label="Drop Min SINR"
-          value={config.minSinrDb}
-          unit="dB"
-          min={-5}
-          max={10}
-          step={1}
-          onChange={(v) => onUpdateConfig({ minSinrDb: v })}
-        />
-
-        <SliderRow
-          label="UE Speed"
+          label="Phone Speed"
+          hint="Movement speed along the drive route."
           value={config.speedMps}
           unit="m/s"
           min={5}
@@ -343,14 +349,61 @@ export default function ControlsPanel({
           onChange={(v) => onUpdateConfig({ speedMps: v })}
         />
 
-        <label className="check-row">
-          <input
-            type="checkbox"
-            checked={config.loopPath}
-            onChange={(e) => onUpdateConfig({ loopPath: e.target.checked })}
-          />
-          <span>Loop drive-test route</span>
-        </label>
+        {panelMode === 'advanced' && (
+          <>
+            <SliderRow
+              label="Path Loss Exp (n)"
+              hint="2.0 = open air, 3.5+ = dense urban clutter."
+              value={config.pathLossExp.toFixed(1)}
+              min={2.0}
+              max={4.5}
+              step={0.1}
+              onChange={(v) => onUpdateConfig({ pathLossExp: v })}
+            />
+
+            <SliderRow
+              label="Shadow Fading (σ)"
+              hint="Terrain signal ripples that can trigger premature switches."
+              value={config.shadowSigmaDb.toFixed(1)}
+              unit="dB"
+              min={0}
+              max={5}
+              step={0.2}
+              onChange={(v) => onUpdateConfig({ shadowSigmaDb: v })}
+            />
+
+            <SliderRow
+              label="Drop Min RSSI"
+              hint="Call drops if signal stays below this floor."
+              value={config.minRssiDbm}
+              unit="dBm"
+              min={-102}
+              max={-75}
+              step={1}
+              onChange={(v) => onUpdateConfig({ minRssiDbm: v })}
+            />
+
+            <SliderRow
+              label="Drop Min SINR"
+              hint="Call drops if interference pushes quality below this threshold."
+              value={config.minSinrDb}
+              unit="dB"
+              min={-5}
+              max={10}
+              step={1}
+              onChange={(v) => onUpdateConfig({ minSinrDb: v })}
+            />
+
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={config.loopPath}
+                onChange={(e) => onUpdateConfig({ loopPath: e.target.checked })}
+              />
+              <span>Loop drive-test route</span>
+            </label>
+          </>
+        )}
       </section>
     </aside>
   );
