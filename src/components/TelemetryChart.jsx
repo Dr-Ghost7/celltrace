@@ -20,7 +20,7 @@ export default function TelemetryChart({ history, config }) {
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    ctx.fillStyle = '#0b1018';
+    ctx.fillStyle = '#0d0e11';
     ctx.fillRect(0, 0, width, height);
 
     const padL = 42;
@@ -38,19 +38,19 @@ export default function TelemetryChart({ history, config }) {
     };
 
     // Horizontal grid & labels
-    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '10px "IBM Plex Mono", ui-monospace, monospace';
     ctx.textAlign = 'right';
     const ticks = [-100, -80, -60, -40];
     for (let i = 0; i < ticks.length; i++) {
       const y = yForDbm(ticks[i]);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.strokeStyle = 'rgba(244, 241, 234, 0.08)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padL, y);
       ctx.lineTo(width - padR, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#71717a';
       ctx.fillText(`${ticks[i]}`, padL - 6, y + 3);
     }
 

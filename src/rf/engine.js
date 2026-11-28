@@ -5,16 +5,16 @@ export const NOISE_FLOOR_DBM = -102;
 export const D0_METERS = 10;
 
 export const CHANNEL_PALETTE = {
-  1: { hex: '#38bdf8', soft: 'rgba(56, 189, 248, 0.18)', label: 'CH 1' },
-  2: { hex: '#34d399', soft: 'rgba(52, 211, 153, 0.18)', label: 'CH 2' },
-  3: { hex: '#fbbf24', soft: 'rgba(251, 191, 36, 0.18)', label: 'CH 3' },
-  4: { hex: '#f472b6', soft: 'rgba(244, 114, 182, 0.18)', label: 'CH 4' },
+  1: { hex: '#ff7a1a', soft: 'rgba(255, 122, 26, 0.18)', label: 'CH 1' },
+  2: { hex: '#2dd4bf', soft: 'rgba(45, 212, 191, 0.18)', label: 'CH 2' },
+  3: { hex: '#facc15', soft: 'rgba(250, 204, 21, 0.18)', label: 'CH 3' },
+  4: { hex: '#c084fc', soft: 'rgba(192, 132, 252, 0.18)', label: 'CH 4' },
 };
 
 export const OBSTACLE_MATERIALS = {
-  concrete: { label: 'Concrete', lossDb: 14, fill: 'rgba(71, 85, 105, 0.72)', stroke: '#94a3b8' },
-  brick: { label: 'Brick', lossDb: 9, fill: 'rgba(154, 52, 18, 0.52)', stroke: '#ea580c' },
-  glass: { label: 'Glass', lossDb: 4, fill: 'rgba(56, 189, 248, 0.22)', stroke: '#7dd3fc' },
+  concrete: { label: 'Concrete', lossDb: 14, fill: 'rgba(82, 82, 91, 0.72)', stroke: '#a1a1aa' },
+  brick: { label: 'Brick', lossDb: 9, fill: 'rgba(154, 52, 18, 0.54)', stroke: '#ea580c' },
+  glass: { label: 'Glass', lossDb: 4, fill: 'rgba(45, 212, 191, 0.2)', stroke: '#5eead4' },
 };
 
 export const DEFAULT_CONFIG = {
