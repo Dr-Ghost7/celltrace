@@ -1,24 +1,26 @@
 # CellTrace
 
-A small 2D cellular signal and handoff simulator built with React and HTML5 Canvas. I put this together while studying wireless mobile communication to see how path loss, co-channel interference, sectoring, and handoff thresholds actually behave on a map instead of just reading equations.
+A 2D cellular signal and handoff simulator made with React and HTML5 Canvas. I built it while preparing for a wireless mobile communication exam so I could actually watch how path loss, co-channel interference, sectoring, and handoff timers behave instead of just reading formulas.
 
-**Live demo:** https://celltrace.vercel.app/
+Live demo: https://celltrace.vercel.app/
 
-## What you can play with
+## Features
 
-- **Coverage & interference maps**: Switch between received signal strength (`RSSI`), signal quality (`SINR`), and best-server cell footprints.
-- **Handoff & ping-pong behavior**: Adjust hysteresis margin, time-to-trigger, and phone speed to watch premature ping-pong handoffs vs. late call drops.
-- **Towers & obstacles**: Drag towers around, change channels (`C1`–`C4`) to cause or fix co-channel clashes, toggle 3-sector `120°` antennas, and draw concrete, brick, or glass walls.
-- **Presets & shareable links**: Includes four scenarios (`Ping-Pong Alley`, `Co-Channel Clash`, `Urban Canyon`, `3-Sector Highway`) and saves custom layouts in the URL hash.
+- Switch the map between received signal (`RSSI`), signal quality (`SINR`), best-serving cell footprints, and a plain grid.
+- Drag the phone or base stations directly, or draw a custom drive-test route and watch the live RSSI chart and event log.
+- Click any tower to change its channel (`C1` to `C4`), transmit power, omni vs. 3-sector `120°` antennas, azimuth, or toggle it online/offline.
+- Draw concrete, brick, or glass walls on the map to test shadowing and dead zones.
+- Tune handoff margin, switch delay, phone speed, and frequency band in `Simple` mode, or switch to `Advanced` for path loss exponent, shadow fading, and drop thresholds.
+- Includes four built-in scenarios (`Ping-Pong Alley`, `Co-Channel Clash`, `Urban Canyon`, `3-Sector Highway`) and saves layouts in the URL hash for sharing.
 
-## Shortcuts
+## Keyboard shortcuts
 
-- `Space` — Play / Pause
-- `R` — Reset drive test
-- `1`–`4` — Switch map layer
-- `Esc` — Select tool / close guide
+- `Space`: Play or pause
+- `R`: Reset drive test
+- `1` to `4`: Switch map layer
+- `Esc`: Return to Select tool or close Guide
 
-## Run locally
+## Running locally
 
 ```bash
 npm install
