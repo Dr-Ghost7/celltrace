@@ -25,12 +25,12 @@ function lerpColor(c1, c2, t) {
 }
 
 function rssiToRgb(rssi) {
-  // -102 dBm (dead) -> -86 (weak) -> -70 (fair) -> -52 (strong) -> lime peak
+  // -102 dBm (dead) -> -86 (weak blue) -> -70 (fair green) -> -52 (strong yellow) -> orange peak
   if (rssi <= -102) return [13, 14, 17];
-  if (rssi <= -86) return lerpColor([22, 23, 30], [37, 99, 130], (rssi + 102) / 16);
-  if (rssi <= -70) return lerpColor([37, 99, 130], [20, 160, 128], (rssi + 86) / 16);
-  if (rssi <= -52) return lerpColor([20, 160, 128], [132, 204, 22], (rssi + 70) / 18);
-  return lerpColor([132, 204, 22], [217, 249, 157], (rssi + 52) / 18);
+  if (rssi <= -86) return lerpColor([24, 24, 52], [37, 99, 235], (rssi + 102) / 16);
+  if (rssi <= -70) return lerpColor([37, 99, 235], [16, 185, 129], (rssi + 86) / 16);
+  if (rssi <= -52) return lerpColor([16, 185, 129], [234, 179, 8], (rssi + 70) / 18);
+  return lerpColor([234, 179, 8], [249, 115, 22], (rssi + 52) / 18);
 }
 
 function sinrToRgb(sinr) {

@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { CHANNEL_PALETTE, OBSTACLE_MATERIALS } from '../rf/engine';
 
-function SliderRow({ label, hint, value, unit, min, max, step, onChange }) {
+function SliderRow({ label, badge, badgeTone, hint, value, unit, min, max, step, onChange }) {
   return (
     <label className="param-row" title={hint}>
       <div className="param-head">
-        <span>{label}</span>
+        <span className="param-label-wrap">
+          <span>{label}</span>
+          {badge && <span className={`param-tag tag-${badgeTone || 'neutral'}`}>{badge}</span>}
+        </span>
         <span className="mono-val">
           {value}
           {unit ? ` ${unit}` : ''}
@@ -173,7 +176,10 @@ export default function ControlsPanel({
       {selectedTower && (
         <section className="panel inspector-panel">
           <div className="panel-title-row">
-            <h2>Selected Tower · {selectedTower.label}</h2>
+            <div className="title-with-badge">
+              <h2>Tower {selectedTower.label}</h2>
+              {!selectedTower.active && <span className="status-badge badge-red">OFFLINE</span>}
+            </div>
             <button
               type="button"
               className="icon-btn danger"
@@ -249,14 +255,19 @@ export default function ControlsPanel({
             />
           )}
 
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={selectedTower.active}
-              onChange={(e) => onUpdateTower(selectedTower.id, { active: e.target.checked })}
-            />
-            <span>Tower Online</span>
-          </label>
+          <button
+            type="button"
+            className={`state-toggle ${selectedTower.active ? 'is-on' : 'is-off'}`}
+            onClick={() => onUpdateTower(selectedTower.id, { active: !selectedTower.active })}
+          >
+            <span className="state-toggle-left">
+              <span className="state-dot" />
+              <span>{selectedTower.active ? 'Tower Online' : 'Tower Offline'}</span>
+            </span>
+            <span className="state-pill mono">
+              {selectedTower.active ? 'ACTIVE' : 'MUTED'}
+            </span>
+          </button>
         </section>
       )}
 
@@ -282,6 +293,11 @@ export default function ControlsPanel({
                   key={key}
                   type="button"
                   className={`seg-btn ${selectedObstacle.material === key ? 'active' : ''}`}
+                  style={
+                    selectedObstacle.material === key
+                      ? { borderColor: mat.stroke, color: mat.stroke, background: 'rgba(255,255,255,0.04)' }
+                      : undefined
+                  }
                   onClick={() =>
                     onUpdateObstacle(selectedObstacle.id, {
                       material: key,
@@ -347,6 +363,14 @@ export default function ControlsPanel({
 
         <SliderRow
           label="Handoff Margin (H)"
+          badge={
+            config.hysteresisDb <= 1.5
+              ? 'Ping-pong risk'
+              : config.hysteresisDb >= 8
+                ? 'Late switch'
+                : null
+          }
+          badgeTone={config.hysteresisDb <= 1.5 ? 'warn' : 'info'}
           hint="How much stronger a new tower must be before switching. Too low = ping-pong."
           value={config.hysteresisDb.toFixed(1)}
           unit="dB"
@@ -423,14 +447,19 @@ export default function ControlsPanel({
               onChange={(v) => onUpdateConfig({ minSinrDb: v })}
             />
 
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={config.loopPath}
-                onChange={(e) => onUpdateConfig({ loopPath: e.target.checked })}
-              />
-              <span>Loop drive-test route</span>
-            </label>
+            <button
+              type="button"
+              className={`state-toggle ${config.loopPath ? 'is-on' : 'is-neutral'}`}
+              onClick={() => onUpdateConfig({ loopPath: !config.loopPath })}
+            >
+              <span className="state-toggle-left">
+                <span className="state-dot" />
+                <span>Loop drive-test route</span>
+              </span>
+              <span className="state-pill mono">
+                {config.loopPath ? 'ON' : 'OFF'}
+              </span>
+            </button>
           </>
         )}
       </section>

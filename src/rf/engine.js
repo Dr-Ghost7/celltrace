@@ -5,9 +5,9 @@ export const NOISE_FLOOR_DBM = -102;
 export const D0_METERS = 10;
 
 export const CHANNEL_PALETTE = {
-  1: { hex: '#818cf8', soft: 'rgba(129, 140, 248, 0.18)', label: 'CH 1' },
-  2: { hex: '#2dd4bf', soft: 'rgba(45, 212, 191, 0.18)', label: 'CH 2' },
-  3: { hex: '#facc15', soft: 'rgba(250, 204, 21, 0.18)', label: 'CH 3' },
+  1: { hex: '#38bdf8', soft: 'rgba(56, 189, 248, 0.18)', label: 'CH 1' },
+  2: { hex: '#34d399', soft: 'rgba(52, 211, 153, 0.18)', label: 'CH 2' },
+  3: { hex: '#fbbf24', soft: 'rgba(251, 191, 36, 0.18)', label: 'CH 3' },
   4: { hex: '#f472b6', soft: 'rgba(244, 114, 182, 0.18)', label: 'CH 4' },
 };
 
