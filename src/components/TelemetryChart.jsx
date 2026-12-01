@@ -23,10 +23,10 @@ export default function TelemetryChart({ history, config }) {
     ctx.fillStyle = '#10161c';
     ctx.fillRect(0, 0, width, height);
 
-    const padL = 42;
-    const padR = 14;
-    const padT = 14;
-    const padB = 20;
+    const padL = 48;
+    const padR = 16;
+    const padT = 16;
+    const padB = 24;
     const plotW = Math.max(width - padL - padR, 20);
     const plotH = Math.max(height - padT - padB, 20);
 
@@ -38,7 +38,7 @@ export default function TelemetryChart({ history, config }) {
     };
 
     // Horizontal grid & labels
-    ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '12px "JetBrains Mono", ui-monospace, monospace';
     ctx.textAlign = 'right';
     const ticks = [-100, -80, -60, -40];
     for (let i = 0; i < ticks.length; i++) {

@@ -503,11 +503,11 @@ export default function RfCanvas({
 
       // Label pill
       ctx.fillStyle = 'rgba(13, 14, 17, 0.88)';
-      ctx.fillRect(t.x - 30, t.y + 15, 60, 18);
+      ctx.fillRect(t.x - 34, t.y + 15, 68, 20);
       ctx.fillStyle = '#f4f1ea';
-      ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = '600 12.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`${t.label} · C${t.channel}`, t.x, t.y + 28);
+      ctx.fillText(`${t.label} · C${t.channel}`, t.x, t.y + 29);
       ctx.textAlign = 'left';
 
       ctx.restore();
@@ -543,9 +543,9 @@ export default function RfCanvas({
     ctx.stroke();
 
     ctx.fillStyle = 'rgba(13, 14, 17, 0.9)';
-    ctx.fillRect(ue.x - 28, ue.y - 31, 56, 17);
+    ctx.fillRect(ue.x - 32, ue.y - 33, 64, 19);
     ctx.fillStyle = ueRingColor;
-    ctx.font = '700 11px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '700 12.5px "JetBrains Mono", ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.fillText(isDropped ? 'NO SVC' : servingCell?.label || 'UE', ue.x, ue.y - 19);
     ctx.textAlign = 'left';
@@ -554,7 +554,7 @@ export default function RfCanvas({
     // Scale bar (100m)
     ctx.save();
     ctx.fillStyle = 'rgba(13, 14, 17, 0.84)';
-    ctx.fillRect(14, WORLD_H - 34, 120, 22);
+    ctx.fillRect(14, WORLD_H - 36, 124, 24);
     ctx.strokeStyle = '#d4d4d8';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -566,8 +566,8 @@ export default function RfCanvas({
     ctx.lineTo(122, WORLD_H - 19);
     ctx.stroke();
     ctx.fillStyle = '#d4d4d8';
-    ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText('100 m', 54, WORLD_H - 22);
+    ctx.font = '600 12px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText('100 m', 52, WORLD_H - 23);
     ctx.restore();
 
     ctx.restore();
