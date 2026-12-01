@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { CHANNEL_PALETTE, OBSTACLE_MATERIALS } from '../rf/engine';
 
@@ -40,17 +40,18 @@ export default function ControlsPanel({
   onDeleteObstacle,
 }) {
   const [panelMode, setPanelMode] = useState('simple');
-  const [activeTab, setActiveTab] = useState('controls'); // controls | inspector
+  const selectionKey = selectedTower?.id || selectedObstacle?.id || '';
+  const [tabOverride, setTabOverride] = useState({ key: '', tab: 'controls' });
 
-  const hasSelection = Boolean(selectedTower || selectedObstacle);
+  const hasSelection = Boolean(selectionKey);
+  const activeTab =
+    tabOverride.key === selectionKey
+      ? tabOverride.tab
+      : hasSelection
+        ? 'inspector'
+        : 'controls';
 
-  useEffect(() => {
-    if (selectedTower || selectedObstacle) {
-      setActiveTab('inspector');
-    } else {
-      setActiveTab('controls');
-    }
-  }, [selectedTower, selectedObstacle]);
+  const setActiveTab = (tab) => setTabOverride({ key: selectionKey, tab });
 
   const serving = simState.lastEval?.serving;
   const neighbor = simState.lastEval?.neighbor;
