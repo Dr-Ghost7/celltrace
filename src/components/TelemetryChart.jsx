@@ -20,7 +20,7 @@ export default function TelemetryChart({ history, config }) {
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    ctx.fillStyle = '#0d0e11';
+    ctx.fillStyle = '#10161c';
     ctx.fillRect(0, 0, width, height);
 
     const padL = 42;
@@ -43,20 +43,20 @@ export default function TelemetryChart({ history, config }) {
     const ticks = [-100, -80, -60, -40];
     for (let i = 0; i < ticks.length; i++) {
       const y = yForDbm(ticks[i]);
-      ctx.strokeStyle = 'rgba(244, 241, 234, 0.08)';
+      ctx.strokeStyle = 'rgba(142, 197, 214, 0.1)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padL, y);
       ctx.lineTo(width - padR, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#71717a';
+      ctx.fillStyle = '#8b9ba8';
       ctx.fillText(`${ticks[i]}`, padL - 6, y + 3);
     }
 
     // Min RSSI drop threshold line
     const dropY = yForDbm(config.minRssiDbm);
-    ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+    ctx.strokeStyle = 'rgba(232, 93, 117, 0.6)';
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(padL, dropY);
@@ -124,7 +124,7 @@ export default function TelemetryChart({ history, config }) {
       for (let i = 0; i < history.length; i++) {
         if (history[i].status === 'DROPPED' && (i === 0 || history[i - 1].status !== 'DROPPED')) {
           const x = padL + i * stepX;
-          ctx.strokeStyle = '#ef4444';
+          ctx.strokeStyle = '#e85d75';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(x, padT);
@@ -136,7 +136,7 @@ export default function TelemetryChart({ history, config }) {
 
     // Legend
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#b4c2cb';
     ctx.fillText('RSSI (dBm)  — Serving   --- Best Neighbor   --- Drop Floor', padL + 4, height - 5);
 
     ctx.restore();
