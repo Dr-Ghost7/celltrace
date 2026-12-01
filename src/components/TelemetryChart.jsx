@@ -38,7 +38,7 @@ export default function TelemetryChart({ history, config }) {
     };
 
     // Horizontal grid & labels
-    ctx.font = '10px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
     ctx.textAlign = 'right';
     const ticks = [-100, -80, -60, -40];
     for (let i = 0; i < ticks.length; i++) {

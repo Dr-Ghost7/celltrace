@@ -503,11 +503,11 @@ export default function RfCanvas({
 
       // Label pill
       ctx.fillStyle = 'rgba(13, 14, 17, 0.88)';
-      ctx.fillRect(t.x - 26, t.y + 15, 52, 16);
+      ctx.fillRect(t.x - 30, t.y + 15, 60, 18);
       ctx.fillStyle = '#f4f1ea';
-      ctx.font = '600 10px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`${t.label} · C${t.channel}`, t.x, t.y + 26);
+      ctx.fillText(`${t.label} · C${t.channel}`, t.x, t.y + 28);
       ctx.textAlign = 'left';
 
       ctx.restore();
@@ -543,18 +543,18 @@ export default function RfCanvas({
     ctx.stroke();
 
     ctx.fillStyle = 'rgba(13, 14, 17, 0.9)';
-    ctx.fillRect(ue.x - 24, ue.y - 29, 48, 15);
+    ctx.fillRect(ue.x - 28, ue.y - 31, 56, 17);
     ctx.fillStyle = ueRingColor;
-    ctx.font = '700 10px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.font = '700 11px "JetBrains Mono", ui-monospace, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(isDropped ? 'NO SVC' : servingCell?.label || 'UE', ue.x, ue.y - 18);
+    ctx.fillText(isDropped ? 'NO SVC' : servingCell?.label || 'UE', ue.x, ue.y - 19);
     ctx.textAlign = 'left';
     ctx.restore();
 
     // Scale bar (100m)
     ctx.save();
     ctx.fillStyle = 'rgba(13, 14, 17, 0.84)';
-    ctx.fillRect(14, WORLD_H - 32, 118, 20);
+    ctx.fillRect(14, WORLD_H - 34, 120, 22);
     ctx.strokeStyle = '#d4d4d8';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -566,8 +566,8 @@ export default function RfCanvas({
     ctx.lineTo(122, WORLD_H - 19);
     ctx.stroke();
     ctx.fillStyle = '#d4d4d8';
-    ctx.font = '600 10px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText('100 m', 56, WORLD_H - 22);
+    ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText('100 m', 54, WORLD_H - 22);
     ctx.restore();
 
     ctx.restore();
