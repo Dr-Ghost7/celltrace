@@ -5,10 +5,10 @@ export const NOISE_FLOOR_DBM = -102;
 export const D0_METERS = 10;
 
 export const CHANNEL_PALETTE = {
-  1: { hex: '#ff7a1a', soft: 'rgba(255, 122, 26, 0.18)', label: 'CH 1' },
+  1: { hex: '#818cf8', soft: 'rgba(129, 140, 248, 0.18)', label: 'CH 1' },
   2: { hex: '#2dd4bf', soft: 'rgba(45, 212, 191, 0.18)', label: 'CH 2' },
   3: { hex: '#facc15', soft: 'rgba(250, 204, 21, 0.18)', label: 'CH 3' },
-  4: { hex: '#c084fc', soft: 'rgba(192, 132, 252, 0.18)', label: 'CH 4' },
+  4: { hex: '#f472b6', soft: 'rgba(244, 114, 182, 0.18)', label: 'CH 4' },
 };
 
 export const OBSTACLE_MATERIALS = {

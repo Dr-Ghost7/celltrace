@@ -25,12 +25,12 @@ function lerpColor(c1, c2, t) {
 }
 
 function rssiToRgb(rssi) {
-  // -102 dBm (dead) -> -86 (weak) -> -70 (fair) -> -52 (strong) -> amber peak
+  // -102 dBm (dead) -> -86 (weak) -> -70 (fair) -> -52 (strong) -> lime peak
   if (rssi <= -102) return [13, 14, 17];
   if (rssi <= -86) return lerpColor([22, 23, 30], [37, 99, 130], (rssi + 102) / 16);
   if (rssi <= -70) return lerpColor([37, 99, 130], [20, 160, 128], (rssi + 86) / 16);
-  if (rssi <= -52) return lerpColor([20, 160, 128], [234, 179, 8], (rssi + 70) / 18);
-  return lerpColor([234, 179, 8], [255, 122, 26], (rssi + 52) / 18);
+  if (rssi <= -52) return lerpColor([20, 160, 128], [132, 204, 22], (rssi + 70) / 18);
+  return lerpColor([132, 204, 22], [217, 249, 157], (rssi + 52) / 18);
 }
 
 function sinrToRgb(sinr) {
@@ -371,7 +371,7 @@ export default function RfCanvas({
 
       for (let i = 0; i < path.length; i++) {
         const wp = path[i];
-        ctx.fillStyle = i === 0 ? '#ff7a1a' : '#f4f1ea';
+        ctx.fillStyle = i === 0 ? '#818cf8' : '#f4f1ea';
         ctx.beginPath();
         ctx.arc(wp.x, wp.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
